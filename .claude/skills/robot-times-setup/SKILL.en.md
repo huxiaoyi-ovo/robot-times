@@ -1,6 +1,6 @@
 ---
 name: robot-times-setup
-description: Install, configure, upgrade or troubleshoot The Robot Times (daily arXiv paper digest for Zotero) — local version on this computer, or the cloud version on GitHub Actions + Cloudflare. Use when the user asks to set it up, says it doesn't work, wants to change research direction, or wants to move from local to cloud.
+description: Install, configure, upgrade, migrate or troubleshoot The Robot Times for Zotero. Use for its local dashboard, GitHub Actions and Cloudflare deployment, or reading preferences. Skip general research advice, paper summaries and unrelated Zotero questions.
 ---
 
 # The Robot Times: install, configure and troubleshoot it for the user
@@ -15,7 +15,9 @@ type an admin password once (Linux / macOS packages), click **Always Allow** in 
 
 **Talk to the user in their language (English or Chinese), plainly; after each step say the result in one sentence, without long explanations.**
 
-## 1. Ask first (all at once)
+For an existing installation, start with the reported symptom or requested change. Check the local setup status (§5) or the cloud deployment (§6) as appropriate. Go directly to the affected step or §7. Ask only for missing information.
+
+## 1. First installation
 
 0. **Language**: whether the dashboard and generated content (gists, reviews, briefs, weekly reviews, Ask AI) should be English or Chinese.
    Default to the language the user is talking to you in; no need to ask.
@@ -29,7 +31,7 @@ type an admin password once (Linux / macOS packages), click **Always Allow** in 
 ## 2. Rules for keys
 
 - **Don't ask the user to paste keys into the chat.** After install, have them paste it into the setup guide on the dashboard (it's tested right away).
-  If they already sent it, use it (see 4.5), but remind them they can rotate it in the DeepSeek console later.
+  If a key appears in chat, do not repeat or use it. Recommend revoking it and entering a replacement directly in the dashboard or cloud secret store.
 - Keys are stored in `~/.robot-times/.env` (Windows: `%USERPROFILE%\.robot-times\.env`), readable only by the user.
 
 ## 3. Install (local version)
@@ -121,14 +123,9 @@ The collection from step 1 must be in this list; otherwise ask them to pick one 
 ### 4.5 LLM (optional)
 
 Ask the user to open <http://localhost:8765>, paste the key in the "LLM" step of the setup guide and save (it's tested right away).
-Use the API only if the user already sent you the key (leave `base` and `model` out for DeepSeek):
+For a compatible provider, expand the custom endpoint options and enter the base URL and model there. For local Ollama, use `http://localhost:11434/v1` and an installed model. If the local server needs no credentials, `ollama` works as a placeholder. The user may also skip this step.
 
-```bash
-curl -X PUT -H "Content-Type: application/json" -d '{"key":"sk-..."}' http://localhost:8765/api/setup/llm
-# Other OpenAI-compatible APIs: {"key":"...","base":"https://.../v1","model":"model-name"}; local Ollama: {"key":"ollama","base":"http://localhost:11434/v1","model":"qwen2.5"}
-```
-
-On a 400, `error` says why (wrong key, insufficient balance, wrong URL or model name); pass that on to the user.
+Check `llm.configured` in `GET /api/setup` for saved configuration. For connection failures, report the error category and next check without quoting secrets or raw logs. A saved configuration alone does not verify connectivity.
 
 ### 4.6 Finish
 

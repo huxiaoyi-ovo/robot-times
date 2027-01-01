@@ -1,6 +1,6 @@
 ---
 name: robot-times-setup
-description: Install, configure, upgrade or troubleshoot The Robot Times (daily arXiv paper digest for Zotero) — local version on this computer, or the cloud version on GitHub Actions + Cloudflare. Use when the user asks to set it up, says it doesn't work, wants to change research direction, or wants to move from local to cloud.
+description: Install, configure, upgrade, migrate or troubleshoot The Robot Times for Zotero. Use for its local dashboard, GitHub Actions and Cloudflare deployment, or reading preferences. Skip general research advice, paper summaries and unrelated Zotero questions.
 ---
 
 # The Robot Times：帮用户装好、配好、排错
@@ -14,7 +14,9 @@ The Robot Times 每天从 arXiv 挑出用户该读的论文，写解读（中文
 
 **用用户的语言（中文或英文）和他说话，写法直白；每做完一步说一句结果，不要大段解释原理。**
 
-## 1. 先问清楚（一次问完）
+已有安装时，从用户要改的设置或报错入手。本地版先看第 5 节的设置状态，云端版核对第 6 节的部署情况。直接处理对应步骤或查第 7 节，只问缺失的信息。
+
+## 1. 首次安装
 
 0. **语言**：看板和生成的内容（要点、解读、简报、周报、问 AI）用中文还是英文。默认跟用户和你说话的语言一样，不用专门问。
 1. **研究兴趣**：一两句话，越具体越好（例：“足式机器人运动控制、人形机器人全身控制、sim2real；不看纯视觉检测”）。
@@ -26,7 +28,7 @@ The Robot Times 每天从 arXiv 挑出用户该读的论文，写解读（中文
 ## 2. 密钥的规矩
 
 - **不要让用户把密钥发到聊天里。** 装好后让用户在看板的设置引导里自己粘贴（会马上测试能不能用）。
-  用户已经发了，就照用（见 4.5），但提醒他之后可以去 DeepSeek 后台换一个。
+  如果聊天里出现了密钥，不复述、不使用。建议用户撤销旧密钥，在看板或云端密钥管理界面直接填写新密钥。
 - 密钥保存在 `~/.robot-times/.env`（Windows：`%USERPROFILE%\.robot-times\.env`），只有用户自己能读。
 
 ## 3. 安装（本地版）
@@ -115,14 +117,9 @@ curl http://localhost:8765/api/setup/collections      # 用户 Zotero 里已有�
 ### 4.5 大模型（可选）
 
 请用户打开 <http://localhost:8765>，在设置引导的“大模型”那一步粘贴密钥，点保存（会马上测试）。
-用户已经把密钥发给你了，才用接口（`base`、`model` 不填就是 DeepSeek）：
+其他兼容服务可在看板展开自定义接口选项，填写地址和模型名。本机 Ollama 可填 `http://localhost:11434/v1` 和已安装的模型。仅当本地服务无需认证时，可用 `ollama` 占位。用户也可以先跳过这一步。
 
-```bash
-curl -X PUT -H "Content-Type: application/json" -d '{"key":"sk-..."}' http://localhost:8765/api/setup/llm
-# 其他 OpenAI 兼容接口：{"key":"...","base":"https://.../v1","model":"模型名"}；本机 Ollama：{"key":"ollama","base":"http://localhost:11434/v1","model":"qwen2.5"}
-```
-
-返回 400 时 `error` 里有原因（密钥不对、余额不足、地址或模型名不对），照着告诉用户。
+通过 `GET /api/setup` 的 `llm.configured` 核对是否已保存。连通性以实际测试为准。出错时只说明错误类别和下一步检查，不转述密钥或原始日志。
 
 ### 4.6 完成
 
